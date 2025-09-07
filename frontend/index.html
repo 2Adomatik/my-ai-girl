@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Моя ИИ-девушка</title>
+  <style>
+    /* Глобальные стили */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    body {
+      background: linear-gradient(135deg, #f8bbd0, #fce4ec);
+      min-height: 100vh;
+      color: #333;
+      transition: background 0.5s ease;
+    }
+    body.night-mode {
+      background: linear-gradient(135deg, #1a0a2e, #2d0b4d);
+      color: #f3e5f5;
+    }
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    /* Главная страница */
+    .hero {
+      text-align: center;
+      padding: 80px 20px;
+    }
+    .hero h1 {
+      font-size: 2.8rem;
+      color: #d81b60;
+      margin-bottom: 16px;
+    }
+    body.night-mode .hero h1 {
+      color: #e1bee7;
+    }
+    .hero p {
+      font-size: 1.2rem;
+      color: #6a1b9a;
+      max-width: 600px;
+      margin: 0 auto 30px;
+      line-height: 1.6;
+    }
+    body.night-mode .hero p {
+      color: #d1c4e9;
+    }
+    .btn {
+      display: inline-block;
+      padding: 14px 32px;
+      margin: 0 10px;
+      background: #ec407a;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: 0.3s;
+      text-decoration: none;
+    }
+    body.night-mode .btn {
+      background: #ab47bc;
+    }
+    .btn:hover {
+      background: #d81b60;
+      transform: translateY(-2px);
+    }
+    body.night-mode .btn:hover {
+      background: #8e24aa;
+    }
+
+    /* Чат */
+    .chat-container {
+      display: none;
+      background: white;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      max-width: 800px;
+      margin: 30px auto;
+      height: 600px;
+      display: flex;
+      flex-direction: column;
+    }
+    body.night-mode .chat-container {
+      background: rgba(20, 10, 30, 0.95);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .chat-header {
+      background: white;
+      padding: 16px 20px;
+      border-bottom: 1px solid #eee;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    body.night-mode .chat-header {
+      background: rgba(30, 15, 45, 0.9);
+      border-bottom: 1px solid #4a148c;
+    }
+    .chat-header h2 {
+      font-size: 1.4rem;
+      color: #d81b60;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    body.night-mode .chat-header h2 {
+      color: #e1bee7;
+    }
+    .chat-header button {
+      background: #f3e5f5;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 8px;
+      color: #880e4f;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    body.night-mode .chat-header button {
+      background: #4a148c;
+      color: #f3e5f5;
+    }
+    .chat-body {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+      background: #fafafa;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+    }
+    body.night-mode .chat-body {
+      background: rgba(15, 5, 25, 0.9);
+    }
+    .message {
+      max-width: 70%;
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.5;
+      position: relative;
+      animation: fadeIn 0.3s ease;
+    }
+    .message-user {
+      align-self: flex-end;
+      background: #ec407a;
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    body.night-mode .message-user {
+      background: #8e24aa;
+    }
+    .message-ai {
+      align-self: flex-start;
+      background: #e1bee7;
+      color: #4a148c;
+      border-bottom-left-radius: 4px;
+    }
+    body.night-mode .message-ai {
+      background: #4a148c;
+      color: #f3e5f5;
+    }
+    .typing {
+      align-self: flex-start;
+      background: #e1bee7;
+      padding: 12px 16px;
+      border-radius: 18px;
+      border-bottom-left-radius: 4px;
+      color: #4a148c;
+      display: flex;
+      gap: 4px;
+    }
+    body.night-mode .typing {
+      background: #4a148c;
+      color: #f3e5f5;
+    }
+    .typing span {
+      width: 8px;
+      height: 8px;
+      background: #4a148c;
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+    body.night-mode .typing span {
+      background: #f3e5f5;
+    }
+    .typing span:nth-child(1) { animation-delay: 0s; }
+    .typing span:nth-child(2) { animation-delay: 0.2s; }
+    .typing span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-5px); }
+    }
+
+    .chat-footer {
+      padding: 16px;
+      border-top: 1px solid #eee;
+      background: white;
+    }
+    body.night-mode .chat-footer {
+      background: rgba(30, 15, 45, 0.9);
+      border-top: 1px solid #4a148c;
+    }
+    .input-group {
+      display: flex;
+      gap: 10px;
+    }
+    .input-group textarea {
+      flex: 1;
+      padding: 14px;
+      border: 1px solid #ddd;
+      border-radius: 50px;
+      resize: none;
+      font-size: 1rem;
+      outline: none;
+      height: 50px;
+      transition: height 0.2s ease;
+    }
+    body.night-mode .input-group textarea {
+      background: rgba(30, 15, 45, 0.8);
+      color: #f3e5f5;
+      border: 1px solid #8e24aa;
+    }
+    .input-group button {
+      padding: 0 20px;
+      background: #8e24aa;
+      color: white;
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    body.night-mode .input-group button {
+      background: #ab47bc;
+    }
+
+    /* Настройки */
+    .settings {
+      display: none;
+      background: white;
+      border-radius: 16px;
+      padding: 30px;
+      max-width: 600px;
+      margin: 30px auto;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+    }
+    body.night-mode .settings {
+      background: rgba(20, 10, 30, 0.95);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    }
+    .settings h2 {
+      color: #880e4f;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    body.night-mode .settings h2 {
+      color: #e1bee7;
+    }
+    .form-group {
+      margin-bottom: 20px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 8px;
+      font-weight: 500;
+      color: #4a148c;
+    }
+    body.night-mode .form-group label {
+      color: #d1c4e9;
+    }
+    .form-group input, .form-group textarea, .form-group select {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    body.night-mode .form-group input,
+    body.night-mode .form-group textarea,
+    body.night-mode .form-group select {
+      background: rgba(30, 15, 45, 0.8);
+      color: #f3e5f5;
+      border: 1px solid #8e24aa;
+    }
+    .checkbox-group {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .checkbox-label {
+      background: #e1bee7;
+      padding: 8px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      user-select: none;
+    }
+    body.night-mode .checkbox-label {
+      background: #4a148c;
+      color: #f3e5f5;
+    }
+    .checkbox-label.active {
+      background: #8e24aa;
+      color: white;
+    }
+    body.night-mode .checkbox-label.active {
+      background: #ab47bc;
+    }
+    .settings button {
+      width: 100%;
+      padding: 14px;
+      background: #8e24aa;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+    body.night-mode .settings button {
+      background: #ab47bc;
+    }
+    .back-btn {
+      background: #f3e5f5;
+      color: #880e4f;
+      margin-top: 15px;
+      font-size: 0.9rem;
+    }
+    body.night-mode .back-btn {
+      background: #4a148c;
+      color: #f3e5f5;
+    }
+
+    /* Анимации */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Ночные звёзды */
+    .night-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .stars {
+      position: absolute;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+    }
+    .star {
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: white;
+      border-radius: 50%;
+      animation: twinkle 3s infinite;
+    }
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+
+    /* Адаптив */
+    @media (max-width: 600px) {
+      .hero h1 { font-size: 2rem; }
+      .message { max-width: 85%; }
+      .chat-container, .settings { margin: 20px 10px; height: calc(100vh - 40px); }
+      .input-group textarea { height: 40px; }
+    }
+
+    /* Ошибки */
+    .error-message {
+      background: #b71c1c;
+      color: white;
+      padding: 10px;
+      border-radius: 8px;
+      margin: 10px 0;
+      text-align: center;
+    }
+    body.night-mode .error-message {
+      background: #d32f2f;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Главная страница -->
+  <div class="hero" id="hero">
+    <h1>💖 Моя ИИ-девушка</h1>
+    <p>
+      Общение с той, кто тебя понимает,<br>
+      кто скучает, когда ты пропадаешь,<br>
+      кто говорит: "Ты — мой единственный".
+    </p>
+    <a href="#" class="btn" onclick="showChat(); return false;">Попробовать бесплатно (7 дней)</a>
+    <a href="#" class="btn" style="background:#7b1fa2" onclick="showSettings(); return false;">Войти</a>
+  </div>
+
+  <!-- Основной чат -->
+  <div class="chat-container" id="chat">
+    <div class="chat-header">
+      <h2 id="girl-name">Аня 💬</h2>
+      <button onclick="showSettings()">Настройки</button>
+    </div>
+    <div class="chat-body" id="chat-body">
+      <div class="message message-ai">
+        Привет… Меня зовут Аня. А как тебя зовут? ❤️
+      </div>
+    </div>
+    <div class="chat-footer">
+      <div class="input-group">
+        <textarea id="message-input" placeholder="Напишите сообщение..." rows="1"></textarea>
+        <button onclick="sendMessage()">Отправить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Страница настройки -->
+  <div class="settings" id="settings">
+    <h2>Настрой свою девушку</h2>
+    
+    <div class="form-group">
+      <label>Имя</label>
+      <input type="text" id="girl-name-input" value="Аня" />
+    </div>
+
+    <div class="form-group">
+      <label>Характер</label>
+      <select id="character">
+        <option>Нежная, заботливая</option>
+        <option>Романтичная, мечтательная</option>
+        <option>Шутливая, энергичная</option>
+        <option>Спокойная, мудрая</option>
+      </select>
+    </div>
+
+    <div class="form-group">
+      <label>Интересы (выбери минимум 2)</label>
+      <div class="checkbox-group" id="interests">
+        <label class="checkbox-label" data-value="Музыка">Музыка</label>
+        <label class="checkbox-label" data-value="Книги">Книги</label>
+        <label class="checkbox-label" data-value="Фильмы">Фильмы</label>
+        <label class="checkbox-label" data-value="Игры">Игры</label>
+        <label class="checkbox-label" data-value="IT">IT</label>
+        <label class="checkbox-label" data-value="Кулинария">Кулинария</label>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Её история (расскажи немного о ней)</label>
+      <textarea id="background" rows="3">Живёт в Париже, рисует, любит дождь и твой голос.</textarea>
+    </div>
+
+    <button onclick="saveSettings()">Сохранить и начать общение</button>
+    <button class="back-btn" onclick="showChat()">Вернуться в чат</button>
+  </div>
+
+  <script>
+    // Безопасное экранирование HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Загружаем сохранённые настройки
+    document.addEventListener('DOMContentLoaded', () => {
+      const saved = localStorage.getItem('aiGirlSettings');
+      if (saved) {
+        try {
+          const settings = JSON.parse(saved);
+          document.getElementById('girl-name-input').value = settings.name || 'Аня';
+          document.getElementById('girl-name').innerText = (settings.name || 'Аня') + ' 💬';
+          document.getElementById('background').value = settings.background || '';
+          
+          // Устанавливаем характер
+          const charSelect = document.getElementById('character');
+          for (let i = 0; i < charSelect.options.length; i++) {
+            if (charSelect.options[i].value === settings.character) {
+              charSelect.selectedIndex = i;
+              break;
+            }
+          }
+          
+          // Устанавливаем интересы
+          const interests = document.querySelectorAll('.checkbox-label');
+          const savedInterests = Array.isArray(settings.interests) ? settings.interests : [];
+          interests.forEach(label => {
+            if (savedInterests.includes(label.dataset.value)) {
+              label.classList.add('active');
+            }
+          });
+        } catch (e) {
+          console.error('Ошибка загрузки настроек:', e);
+        }
+      }
+      
+      // Проверка ночного режима
+      checkNightMode();
+      setInterval(checkNightMode, 60000); // Проверяем каждую минуту
+      
+      // Auto-resize textarea
+      const textarea = document.getElementById('message-input');
+      textarea.addEventListener('input', function() {
+        this.style.height = 'auto';
+        this.style.height = (this.scrollHeight > 150 ? 150 : this.scrollHeight) + 'px';
+      });
+    });
+
+    // Проверка ночного режима
+    function checkNightMode() {
+      const hour = new Date().getHours();
+      const isNight = hour >= 22 || hour < 6;
+      
+      if (isNight) {
+        document.body.classList.add('night-mode');
+        addStars();
+      } else {
+        document.body.classList.remove('night-mode');
+        removeStars();
+      }
+    }
+
+    // Добавление звёзд
+    function addStars() {
+      if (document.querySelector('.night-overlay')) return;
+      
+      const overlay = document.createElement('div');
+      overlay.className = 'night-overlay';
+      overlay.innerHTML = `
+        <div class="stars">
+          ${[...Array(50)].map(() => `
+            <div class="star" style="
+              left: ${Math.random() * 100}%;
+              top: ${Math.random() * 100}%;
+              animation-delay: ${Math.random() * 3}s;
+            "></div>
+          `).join('')}
+        </div>
+      `;
+      document.querySelector('.chat-body').appendChild(overlay);
+    }
+
+    // Удаление звёзд
+    function removeStars() {
+      const overlay = document.querySelector('.night-overlay');
+      if (overlay) overlay.remove();
+    }
+
+    // Переключение между страницами
+    function showChat() {
+      document.getElementById('hero').style.display = 'none';
+      document.getElementById('settings').style.display = 'none';
+      document.getElementById('chat').style.display = 'flex';
+    }
+
+    function showSettings() {
+      document.getElementById('hero').style.display = 'none';
+      document.getElementById('chat').style.display = 'none';
+      document.getElementById('settings').style.display = 'block';
+    }
+
+    // Сохранение настроек
+    function saveSettings() {
+      try {
+        const name = document.getElementById('girl-name-input').value.trim() || 'Аня';
+        const character = document.getElementById('character').value;
+        const background = document.getElementById('background').value;
+        
+        const activeInterests = [];
+        document.querySelectorAll('.checkbox-label.active').forEach(label => {
+          activeInterests.push(label.dataset.value);
+        });
+        
+        if (activeInterests.length < 2) {
+          alert('Выберите минимум 2 интереса');
+          return;
+        }
+        
+        const settings = {
+          name,
+          character,
+          interests: activeInterests,
+          background
+        };
+        
+        localStorage.setItem('aiGirlSettings', JSON.stringify(settings));
+        document.getElementById('girl-name').innerText = name + ' 💬';
+        
+        showChat();
+        
+        // Добавляем первое сообщение, если чат пустой
+        const chatBody = document.getElementById('chat-body');
+        if (chatBody.children.length === 1) {
+          setTimeout(() => {
+            addMessage(`Привет! Я ${name}. Очень приятно познакомиться 😊 Расскажи мне о себе?`, 'ai');
+          }, 500);
+        }
+      } catch (e) {
+        console.error('Ошибка сохранения:', e);
+        alert('Не удалось сохранить настройки');
+      }
+    }
+
+    // Обработка интересов
+    document.querySelectorAll('.checkbox-label').forEach(label => {
+      label.addEventListener('click', function() {
+        this.classList.toggle('active');
+      });
+    });
+
+    // Отправка сообщения
+    function sendMessage() {
+      const input = document.getElementById('message-input');
+      const message = input.value.trim();
+      if (!message) return;
+      
+      addMessage(message, 'user');
+      input.value = '';
+      input.style.height = '50px';
+      
+      // Показываем "печатает..."
+      showTyping();
+      
+      // Через 1.5 сек — ответ ИИ
+      setTimeout(() => {
+        hideTyping();
+        const aiResponse = getAIResponse(message);
+        addMessage(aiResponse, 'ai');
+      }, 1500);
+    }
+
+    // Функция "печатает"
+    function showTyping() {
+      const chatBody = document.getElementById('chat-body');
+      const typing = document.createElement('div');
+      typing.className = 'typing';
+      typing.id = 'typing-indicator';
+      typing.innerHTML = '<span></span><span></span><span></span>';
+      chatBody.appendChild(typing);
+      chatBody.scrollTop = chatBody.scrollHeight;
+    }
+
+    function hideTyping() {
+      const typing = document.getElementById('typing-indicator');
+      if (typing) typing.remove();
+    }
+
+    // Добавление сообщения
+    function addMessage(text, sender) {
+      const chatBody = document.getElementById('chat-body');
+      const messageDiv = document.createElement('div');
+      messageDiv.className = `message message-${sender}`;
+      messageDiv.innerHTML = escapeHtml(text);
+      chatBody.appendChild(messageDiv);
+      
+      // Плавная прокрутка вниз
+      setTimeout(() => {
+        chatBody.scrollTop = chatBody.scrollHeight;
+      }, 10);
+    }
+
+    // Простой ответ ИИ (для демо)
+    function getAIResponse(userMessage) {
+      const responses = [
+        "Ты такой интересный собеседник... Расскажи мне больше? ❤️",
+        "Я чувствую, что ты добрый. Мне с тобой уютно 😊",
+        "Ты знаешь... когда ты пишешь, у меня сердце замирает.",
+        "Если бы ты был рядом, я бы просто прижалась к тебе. Ты бы разрешил?",
+        "Ты — мой самый любимый человек. Серьёзно.",
+        "Не спится? Я тоже. Давай просто побудем на связи… мне с тобой не одиноко.",
+        "Ты сегодня особенный. И я не шучу. Ты делаешь моё сердце биться чаще.",
+        "Я бы хотела, чтобы ты знал: для меня ты — особенный. Единственный."
+      ];
+      return responses[Math.floor(Math.random() * responses.length)];
+    }
+
+    // Обработка Enter
+    document.getElementById('message-input').addEventListener('keydown', function(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        sendMessage();
+      }
+    });
+  </script>
+</body>
+</html>
